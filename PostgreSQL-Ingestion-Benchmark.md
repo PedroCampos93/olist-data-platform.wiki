@@ -1,0 +1,16 @@
+<html>
+<body>
+<!--StartFragment--><html><head></head><body><h1>PostgreSQL Ingestion Benchmark</h1><h2>Objective</h2><p>Compare two approaches for loading data into PostgreSQL using Python and psycopg:</p><ul><li><p><code inline="">executemany()</code></p></li><li><p>PostgreSQL <code inline="">COPY</code></p></li></ul><p>The goal is to understand the performance difference between row-oriented inserts and bulk data loading.</p><h2>Dataset</h2><p>The benchmark uses the Olist Brazilian E-Commerce dataset.</p>
+Metric | Value
+-- | --
+Rows | 99,441
+Columns | 8
+Target table | orders
+Database | PostgreSQL 18.6
+
+<p>In this local environment, <code inline="">COPY</code> was approximately 4x faster than <code inline="">executemany()</code> for this dataset.</p><p>This represents approximately a 75% reduction in database loading time.</p><h2>Benchmark Scope</h2><p>The benchmark measures only the database loading stage.</p><p>The following operations were performed before the timer started:</p><ul><li><p>CSV reading</p></li><li><p>Date conversion</p></li><li><p>Missing-value conversion</p></li><li><p>Data preparation</p></li><li><p>CSV generation in memory for the <code inline="">COPY</code> approach</p></li></ul><p>Therefore, the measured times should not be interpreted as the total pipeline execution time.</p><h2>Data Validation</h2><p>After both ingestion tests, the loaded data was validated in PostgreSQL.</p><p>Expected and observed results:</p><pre><code class="language-text">Total orders: 99,441
+order_approved_at IS NULL: 160
+delivered orders without delivery date: 8
+</code></pre><p>The results matched the original dataset and the previously established data quality checks.</p><h2>Key Takeaways</h2><h3><code inline="">executemany()</code></h3><p><code inline="">executemany()</code> is useful when working with parameterized SQL statements and smaller or moderate batches of records.</p><p>However, inserting a large number of rows can introduce additional overhead.</p><h3><code inline="">COPY</code></h3><p>PostgreSQL <code inline="">COPY</code> is designed for bulk data loading and is generally more efficient when ingesting large volumes of data.</p><p>For this benchmark, <code inline="">COPY</code> significantly reduced the database loading time.</p><h3>Engineering Decision</h3><p>The benchmark does not mean that <code inline="">COPY</code> is always the best solution.</p><p>The appropriate ingestion strategy depends on factors such as:</p><ul><li><p>Data volume</p></li><li><p>Batch size</p></li><li><p>Frequency of ingestion</p></li><li><p>Network latency</p></li><li><p>Database configuration</p></li><li><p>Constraints and indexes</p></li><li><p>Transaction requirements</p></li><li><p>Whether the workload is batch or transactional</p></li></ul><p>The result should therefore be interpreted as a benchmark for this specific dataset and local environment.</p><h2>Next Step</h2><p>Investigate pipeline idempotency and determine how the ingestion process should behave when the same dataset is processed more than once.</p></body></html><!--EndFragment-->
+</body>
+</html>
